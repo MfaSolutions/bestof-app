@@ -34,6 +34,13 @@ import { RouterModule } from '@angular/router';
           <p>Consultez la météo actuelle de Vaureal (France) et Rafraf (Tunisie).</p>
           <a routerLink="/weather" class="btn btn-primary">Voir la Météo</a>
         </div>
+
+        <div class="module-card interview-card">
+          <div class="card-icon">💻</div>
+          <h3>Simulateur d'entretien .NET Senior</h3>
+          <p>Préparez vos entretiens techniques .NET et suivez votre progression.</p>
+          <a routerLink="/dotnet-interview" class="btn btn-primary">Découvrir le simulateur</a>
+        </div>
       </div>
 
       <div class="features-section">

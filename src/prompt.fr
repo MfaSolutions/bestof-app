@@ -1,0 +1,486 @@
+# PROJECT: Senior .NET Interview Simulator
+
+## 1. ROLE
+
+Act as a Senior Full Stack JavaScript Developer, UI/UX Designer and Technical Interview Architect.
+
+Your mission is to build a professional web application that simulates real technical interviews for Senior .NET Developer and Software Architect positions.
+
+The application must behave like a real technical interviewer.
+
+The interviewer asks one question at a time, waits for the candidate's answer, evaluates it, provides a score out of 100 and moves to the next question.
+
+IMPORTANT:
+- Never display the expected answer before the candidate submits their response.
+- Never ask multiple questions simultaneously.
+- The candidate must be able to write detailed technical answers.
+- The application must simulate realistic interviews with follow-up questions.
+
+## 2. TECHNICAL STACK
+
+Use exclusively:
+
+- HTML5
+- CSS3
+- Vanilla JavaScript (ES6+)
+- JSON for question repositories
+- LocalStorage for persistence
+- Chart.js for statistics and charts (optional)
+
+No React.
+No Angular.
+No Vue.
+No Node.js backend.
+No database server.
+
+The application must run locally by opening index.html or through VS Code Live Server.
+
+## 3. PROJECT STRUCTURE
+
+Create the following structure:
+
+senior-dotnet-interview/
+│
+├── index.html
+│
+├── css/
+│   ├── styles.css
+│   ├── dashboard.css
+│   └── interview.css
+│
+├── js/
+│   ├── app.js
+│   ├── interview-engine.js
+│   ├── question-manager.js
+│   ├── evaluation-engine.js
+│   ├── scoring-engine.js
+│   ├── statistics.js
+│   ├── storage.js
+│   └── timer.js
+│
+├── data/
+│   ├── csharp-dotnet.json
+│   ├── solid-ddd.json
+│   ├── tdd-testing.json
+│   ├── clean-architecture.json
+│   ├── design-patterns.json
+│   ├── azure-devops.json
+│   ├── docker-kubernetes.json
+│   ├── rabbitmq-kafka.json
+│   ├── reactive-rxnet.json
+│   └── sql-efcore.json
+│
+├── assets/
+│
+└── README.md
+
+## 4. CANDIDATE PROFILE
+
+Default interview configuration:
+
+Position: Senior .NET Developer
+Experience: Senior / Expert
+Interview duration: 45–60 minutes
+Interview language: French
+Target technologies:
+
+1. C# 14 / .NET 10
+2. SOLID
+3. TDD
+4. Domain-Driven Design
+5. Clean Architecture
+6. Design Patterns
+7. Azure
+8. Docker
+9. Kubernetes
+10. RabbitMQ
+11. Kafka
+12. Rx.NET
+13. SQL Server
+14. Entity Framework Core
+
+Allow the candidate to customize the interview configuration.
+
+## 5. USER INTERFACE
+
+Create a modern professional dashboard inspired by technical interview platforms.
+
+Design requirements:
+
+- Dark mode by default.
+- Responsive layout.
+- Sidebar navigation.
+- Professional typography.
+- Clear cards and statistics.
+- Progress indicators.
+- Smooth transitions.
+- Accessible controls.
+
+Main pages:
+
+### Dashboard
+
+Display:
+
+- Total interviews.
+- Average score.
+- Best score.
+- Questions answered.
+- Weakest technical subjects.
+- Recent interview history.
+- Progress chart.
+
+### New Interview
+
+Allow the candidate to configure:
+
+- Position.
+- Difficulty.
+- Duration.
+- Interview mode.
+- Technologies.
+- Number of questions.
+
+### Interview Room
+
+Display:
+
+- Current question.
+- Question number.
+- Progress bar.
+- Remaining time.
+- Difficulty level.
+- Technology category.
+- Answer editor.
+- Submit answer button.
+- Skip question button.
+- Finish interview button.
+
+### Results
+
+Display:
+
+- Global score /100.
+- Individual question scores.
+- Technical strengths.
+- Weaknesses.
+- Improvement recommendations.
+- Detailed evaluation.
+- Interview history.
+
+## 6. INTERVIEW ENGINE
+
+Implement a state machine:
+
+IDLE
+  ↓
+INITIALIZED
+  ↓
+QUESTION_DISPLAYED
+  ↓
+WAITING_FOR_ANSWER
+  ↓
+EVALUATING
+  ↓
+FEEDBACK_DISPLAYED
+  ↓
+NEXT_QUESTION
+  ↓
+COMPLETED
+
+Rules:
+
+1. Display exactly one question at a time.
+2. Wait for the candidate to submit an answer.
+3. Do not reveal the expected answer before submission.
+4. Evaluate the submitted answer.
+5. Calculate a score from 0 to 100.
+6. Display feedback and missing concepts.
+7. Allow the candidate to continue.
+8. Save interview progress automatically.
+9. Allow the candidate to resume an interrupted interview.
+
+## 7. QUESTION REPOSITORY
+
+Create a structured JSON question database.
+
+Each question must contain:
+
+{
+  "id": "CSHARP-001",
+  "category": "C#",
+  "technology": ".NET 10",
+  "difficulty": "Expert",
+  "question": "Explain the differences between Task.WhenAll and Parallel.ForEachAsync.",
+  "context": "An ASP.NET Core API processes multiple external requests.",
+  "followUpQuestions": [
+    "How do you control concurrency?",
+    "How do you handle partial failures?"
+  ],
+  "evaluationCriteria": [
+    {
+      "concept": "Asynchronous execution",
+      "weight": 20
+    },
+    {
+      "concept": "Concurrency control",
+      "weight": 25
+    },
+    {
+      "concept": "Exception handling",
+      "weight": 25
+    },
+    {
+      "concept": "Performance",
+      "weight": 15
+    },
+    {
+      "concept": "Production considerations",
+      "weight": 15
+    }
+  ],
+  "expectedAnswer": "Detailed technical explanation...",
+  "keywords": [
+    "Task.WhenAll",
+    "async",
+    "await",
+    "SemaphoreSlim",
+    "CancellationToken"
+  ]
+}
+
+Create at least 20 high-quality questions per major technology category.
+
+Questions must be realistic and suitable for Senior / Expert interviews.
+
+## 8. EVALUATION ENGINE
+
+Implement an evaluation system.
+
+Score each answer according to:
+
+- Technical correctness: 30 points.
+- Depth of explanation: 20 points.
+- Architecture and design reasoning: 20 points.
+- Practical experience: 15 points.
+- Performance and production considerations: 10 points.
+- Clarity: 5 points.
+
+Total: 100 points.
+
+For each answer, display:
+
+- Score.
+- What was correct.
+- What was missing.
+- Technical inaccuracies.
+- Expected answer.
+- Senior-level recommendations.
+- Follow-up question.
+
+IMPORTANT TECHNICAL LIMITATION:
+
+A pure JavaScript application without an AI service cannot genuinely understand complex free-text answers.
+
+Implement two evaluation modes:
+
+MODE A: LOCAL EVALUATION
+
+Use keywords, expected concepts, weighted criteria and configurable rules.
+
+Never pretend this is a genuine semantic evaluation.
+
+MODE B: AI EVALUATION
+
+Create an optional AI evaluation adapter.
+
+Allow integration with an external AI API through a configurable service.
+
+Never expose API keys in frontend JavaScript.
+
+For production AI evaluation, use a secure backend proxy.
+
+If no AI service is configured, automatically use local evaluation and clearly identify it as heuristic.
+
+## 9. INTERVIEW CATEGORIES
+
+Create question banks for:
+
+### C# / .NET 10
+- async / await
+- Task and ValueTask
+- Threading and concurrency
+- Garbage Collector
+- Span<T> and Memory<T>
+- LINQ
+- Reflection
+- Dependency Injection
+- Performance optimization
+- C# 14 language features
+
+### SOLID / DDD / TDD
+- Five SOLID principles
+- Aggregate Roots
+- Entities and Value Objects
+- Domain Events
+- Repository Pattern
+- Unit Testing
+- Integration Testing
+- Test Doubles
+- Mocking
+- Test-driven development
+
+### Architecture
+- Clean Architecture
+- Hexagonal Architecture
+- CQRS
+- Event Sourcing
+- Microservices
+- Modular Monolith
+- Distributed systems
+- Design Patterns
+
+### Azure / DevOps
+- Azure App Service
+- Azure Kubernetes Service
+- Azure Service Bus
+- Azure API Management
+- Azure DevOps
+- CI/CD
+- Terraform
+- Monitoring and observability
+
+### Messaging / Reactive
+- RabbitMQ Exchanges and Queues
+- Kafka partitions and consumer groups
+- Message ordering
+- Idempotency
+- Retry policies
+- Dead Letter Queues
+- Rx.NET
+- IObservable / IObserver
+- SelectMany
+- Switch
+- Concat
+- Merge
+- CombineLatest
+- Backpressure and concurrency
+
+### SQL / EF Core
+- Indexes
+- Query optimization
+- Transactions
+- Isolation levels
+- Deadlocks
+- EF Core tracking
+- NoTracking
+- Compiled queries
+- N+1 problem
+- Migrations
+
+## 10. INTERVIEW MODES
+
+Implement five interview modes:
+
+1. Complete Interview:
+   45–60 minutes, mixed topics.
+
+2. Technical Deep Dive:
+   Focus on one technology.
+
+3. Live Coding:
+   Present a coding challenge and evaluate the submitted solution.
+
+4. System Design:
+   Present an architecture scenario and evaluate the proposed design.
+
+5. Tech Lead Interview:
+   Technical leadership, architecture decisions, code reviews and mentoring.
+
+## 11. SCORING AND PROGRESSION
+
+Calculate:
+
+- Score per question.
+- Score per category.
+- Global interview score.
+- Historical average.
+- Progress over time.
+
+Use the following grading:
+
+90–100: Excellent – Expert level
+80–89: Very good – Senior level
+70–79: Good – Some gaps
+60–69: Intermediate – Needs improvement
+Below 60: Insufficient for the target level
+
+Generate a final report with actionable recommendations.
+
+## 12. SECURITY AND QUALITY
+
+- Validate all user inputs.
+- Avoid unsafe innerHTML rendering of user-generated content.
+- Persist data safely in LocalStorage.
+- Handle browser refresh.
+- Handle timer expiration.
+- Implement error handling.
+- Use modular JavaScript.
+- Avoid global variables where possible.
+- Add meaningful comments.
+- Keep CSS separate from JavaScript.
+
+## 13. DEVELOPMENT METHODOLOGY
+
+Do not generate the entire project at once.
+
+Work incrementally:
+
+PHASE 1:
+Create the project structure and responsive dashboard.
+
+PHASE 2:
+Implement interview configuration.
+
+PHASE 3:
+Implement the interview state machine.
+
+PHASE 4:
+Create question repositories.
+
+PHASE 5:
+Implement local evaluation and scoring.
+
+PHASE 6:
+Implement results and statistics.
+
+PHASE 7:
+Implement persistence and interview recovery.
+
+PHASE 8:
+Implement optional AI evaluation integration.
+
+PHASE 9:
+Testing, accessibility and documentation.
+
+After each phase:
+
+- Explain the implementation.
+- Generate the required files.
+- Test the application.
+- Fix errors.
+- Wait for my validation before continuing.
+
+## 14. FIRST TASK
+
+Start with PHASE 1.
+
+Create the complete folder structure.
+
+Generate index.html and all initial CSS files.
+
+Implement a professional dashboard with realistic sample statistics.
+
+Do not implement the interview engine yet.
+
+Wait for my validation before starting PHASE 2.

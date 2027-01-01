@@ -17,16 +17,52 @@ Pour publier les changements sur https://mfasolutions.github.io/bestof-app/ :
 4. Sauvegardez les changements
 
 ### Processus de déploiement
+
+La publication du code sur `master` ne met pas automatiquement à jour le site : il faut aussi lancer `npm run deploy`. Cette commande compile Angular en mode production avec le chemin GitHub Pages, puis publie les fichiers générés sur la branche `gh-pages`.
+
+### Exemple : modifier la couleur d'un bouton
+
+1. Créez une branche à partir de `master` à jour :
+
+   ```bash
+   git switch master
+   git pull origin master
+   git switch -c couleur-bouton
+   ```
+
+2. Modifiez la couleur du bouton dans le fichier de style concerné, puis vérifiez que l'application compile :
+
+   ```bash
+   npm run build
+   ```
+
+3. Enregistrez et poussez votre branche :
+
+   ```bash
+   git add .
+   git commit -m "Change la couleur du bouton"
+   git push -u origin couleur-bouton
+   ```
+
+4. Ouvrez une Pull Request sur GitHub et fusionnez-la dans `master`.
+
+5. Récupérez la version fusionnée, puis déployez-la depuis le dossier du projet :
+
+   ```bash
+   git switch master
+   git pull origin master
+   npm run deploy
+   ```
+
+6. Attendez la fin du déploiement GitHub Pages, puis rechargez le site. Si l'ancienne version s'affiche encore, forcez le rechargement avec `Ctrl+F5`.
+
+### Déploiement manuel
+
+Si vos changements sont déjà sur `master`, les étapes nécessaires sont :
+
 ```bash
-# 1. Commiter vos changements
-git add .
-git commit -m "Description de vos changements"
-
-# 2. Pousser vers GitHub
-git push origin master
-
-# 3. Déployer sur GitHub Pages
+# Depuis le dossier du projet, avec master à jour
 npm run deploy
 ```
 
-Le script `npm run deploy` construit automatiquement l'application et la publie sur GitHub Pages.
+`npm run deploy` reconstruit également l'application avant la publication. `npm run build` seul vérifie la compilation, mais ne met pas le site en ligne.

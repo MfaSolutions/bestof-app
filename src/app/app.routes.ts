@@ -22,5 +22,9 @@ export const routes: Routes = [
   { path: 'appointments/:id', component: AppointmentFormComponent, canActivate: [authGuard] },
   { path: 'appointments/:id/edit', component: AppointmentFormComponent, canActivate: [authGuard] },
   { path: 'weather', component: WeatherComponent, canActivate: [authGuard] },
-  { path: 'quiz', component: QuizComponent }
+  { path: 'quiz', component: QuizComponent },
+  {
+    path: 'dotnet-interview',
+    loadComponent: () => import('./components/dotnet-interview.component').then(module => module.DotnetInterviewComponent)
+  }
 ];

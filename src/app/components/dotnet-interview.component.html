@@ -1,0 +1,350 @@
+<div class="dashboard-shell">
+  <div *ngIf="storageMessage" class="notice error-notice" role="alert">{{ storageMessage }}</div>
+
+  <ng-container [ngSwitch]="screen">
+    <section *ngSwitchCase="'dashboard'" class="dashboard">
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">ESPACE DE PRÉPARATION</p>
+          <h1>Simulateur d'entretien .NET Senior</h1>
+          <p class="subtitle">Entraînez-vous aux entretiens techniques et suivez votre progression.</p>
+        </div>
+        <button class="primary-button" type="button" (click)="openConfiguration()">
+          <span aria-hidden="true">＋</span> Nouvel entretien
+        </button>
+      </header>
+
+      <div *ngIf="pendingInterview" class="notice resume-notice">
+        <div>
+          <strong>Une session est en cours</strong>
+          <p>{{ pendingInterview.configuration.position }} · {{ pendingInterview.questions.length }} questions ·
+            {{ pendingInterview.secondsRemaining / 60 | number:'1.0-0' }} min restantes</p>
+        </div>
+        <div class="notice-actions">
+          <button class="secondary-button" type="button" (click)="abandonSavedInterview()">Abandonner</button>
+          <button class="primary-button compact" type="button" (click)="resumeInterview()">Reprendre</button>
+        </div>
+      </div>
+
+      <section class="stats-grid" aria-label="Statistiques des entretiens">
+        <article class="stat-card">
+          <span class="stat-icon purple" aria-hidden="true">▤</span>
+          <div><p>Entretiens réalisés</p><strong>{{ completedInterviews.length }}</strong><span class="stat-note">au total</span></div>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon blue" aria-hidden="true">◉</span>
+          <div><p>Score moyen</p><strong>{{ averageScore }}<span class="unit">/100</span></strong><span class="stat-note">sur les sessions terminées</span></div>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon green" aria-hidden="true">↗</span>
+          <div><p>Meilleur score</p><strong>{{ bestScore }}<span class="unit">/100</span></strong><span class="stat-note">toutes sessions confondues</span></div>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon orange" aria-hidden="true">☷</span>
+          <div><p>Réponses évaluées</p><strong>{{ answeredQuestionCount }}</strong><span class="stat-note">hors questions passées</span></div>
+        </article>
+      </section>
+
+      <div class="content-grid">
+        <section class="panel progress-panel">
+          <div class="section-heading">
+            <div><p class="eyebrow">VOTRE PROGRESSION</p><h2>Compétences techniques</h2></div>
+            <span class="period">Basé sur vos réponses</span>
+          </div>
+          <ng-container *ngIf="completedInterviews.length; else emptyProgress">
+            <div class="skill-list">
+              <div class="skill" *ngFor="let skill of skillProgress">
+                <div class="skill-label"><span>{{ skill.name }}</span><strong>{{ skill.score }}%</strong></div>
+                <div class="progress-track" role="progressbar" [attr.aria-label]="skill.name"
+                  [attr.aria-valuenow]="skill.score" aria-valuemin="0" aria-valuemax="100">
+                  <span [style.width.%]="skill.score"></span>
+                </div>
+              </div>
+            </div>
+            <div class="focus-note">
+              <span aria-hidden="true">✦</span>
+              <p><strong>Conseil</strong><br>Travaillez les thèmes avec le score le plus bas pour progresser plus rapidement.</p>
+            </div>
+          </ng-container>
+          <ng-template #emptyProgress>
+            <div class="empty-state">
+              <span aria-hidden="true">◌</span>
+              <p>Votre progression apparaîtra après votre premier entretien.</p>
+            </div>
+          </ng-template>
+        </section>
+
+        <section class="panel history-panel">
+          <div class="section-heading">
+            <div><p class="eyebrow">ACTIVITÉ</p><h2>Entretiens récents</h2></div>
+            <span class="history-count">{{ completedInterviews.length }} session(s)</span>
+          </div>
+          <div *ngIf="recentInterviews.length; else emptyHistory" class="history-list">
+            <article class="history-item" *ngFor="let interview of recentInterviews">
+              <span class="history-mark" aria-hidden="true">✓</span>
+              <div class="history-details">
+                <strong>{{ modeName(interview.mode) }} · {{ interview.position }}</strong>
+                <span>{{ formatDate(interview.completedAt) }} · {{ interview.questionCount }} question(s)</span>
+              </div>
+              <span class="score-badge">{{ interview.score }}/100</span>
+            </article>
+          </div>
+          <ng-template #emptyHistory>
+            <div class="empty-state compact-empty">
+              <p>Aucun entretien terminé pour le moment.</p>
+            </div>
+          </ng-template>
+        </section>
+      </div>
+
+      <section class="panel modes-panel">
+        <div class="section-heading">
+          <div><p class="eyebrow">À LA CARTE</p><h2>Choisissez votre format</h2></div>
+          <span class="coming-soon">Personnalisable avant de commencer</span>
+        </div>
+        <div class="modes-grid">
+          <button class="mode-card" type="button" *ngFor="let mode of modeOptions" (click)="chooseMode(mode.id)">
+            <span class="mode-icon" aria-hidden="true">{{ mode.icon }}</span>
+            <span class="mode-copy"><strong>{{ mode.name }}</strong><span>{{ mode.description }}</span></span>
+            <span class="mode-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>
+    </section>
+
+    <section *ngSwitchCase="'configuration'" class="configuration-page">
+      <button class="back-link" type="button" (click)="backToDashboard()">← Retour au tableau de bord</button>
+      <header class="page-header config-header">
+        <div>
+          <p class="eyebrow">NOUVELLE SESSION</p>
+          <h1>Configurez votre entretien</h1>
+          <p class="subtitle">Personnalisez le format selon le poste que vous visez.</p>
+        </div>
+      </header>
+
+      <form class="panel config-form" (ngSubmit)="startInterview()">
+        <section class="form-section">
+          <div class="section-heading">
+            <div><p class="eyebrow">01 · PROFIL</p><h2>Poste et niveau</h2></div>
+          </div>
+          <div class="form-grid">
+            <label class="field">
+              <span>Poste visé</span>
+              <input type="text" name="position" [(ngModel)]="configuration.position" maxlength="80" required>
+            </label>
+            <label class="field">
+              <span>Niveau de difficulté</span>
+              <select name="difficulty" [(ngModel)]="configuration.difficulty" (ngModelChange)="onConfigurationChange()">
+                <option *ngFor="let level of difficultyOptions" [ngValue]="level">{{ level }}</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <div class="section-heading">
+            <div><p class="eyebrow">02 · FORMAT</p><h2>Mode et durée</h2></div>
+          </div>
+          <div class="mode-select-grid">
+            <label class="mode-choice" *ngFor="let mode of modeOptions" [class.selected]="configuration.mode === mode.id">
+              <input type="radio" name="mode" [value]="mode.id" [(ngModel)]="configuration.mode"
+                (ngModelChange)="changeMode($event)">
+              <span class="mode-choice-icon" aria-hidden="true">{{ mode.icon }}</span>
+              <span><strong>{{ mode.name }}</strong><small>{{ mode.description }}</small></span>
+            </label>
+          </div>
+          <div class="form-grid lower-grid">
+            <label class="field">
+              <span>Durée de l’entretien</span>
+              <select name="duration" [(ngModel)]="configuration.durationMinutes">
+                <option *ngFor="let duration of durations" [ngValue]="duration">{{ duration }} minutes</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Nombre de questions</span>
+              <select name="questionCount" [(ngModel)]="configuration.questionCount">
+                <option *ngFor="let count of questionCountOptions" [ngValue]="count">{{ count }} question(s)</option>
+              </select>
+              <small>{{ availableQuestionCount }} question(s) disponible(s) pour ces critères.</small>
+            </label>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <div class="section-heading">
+            <div><p class="eyebrow">03 · THÈMES</p><h2>Technologies à aborder</h2></div>
+            <span class="selection-count">{{ configuration.topics.length }} sélectionné(s)</span>
+          </div>
+          <div class="topic-grid">
+            <label class="topic-choice" *ngFor="let topic of topics; trackBy: trackByTopic"
+              [class.selected]="configuration.topics.includes(topic)">
+              <input type="checkbox" [checked]="configuration.topics.includes(topic)"
+                [disabled]="configuration.topics.length === 1 && configuration.topics.includes(topic)"
+                (change)="toggleTopic(topic, $event)">
+              <span class="checkmark" aria-hidden="true">✓</span>
+              <span>{{ topic }}</span>
+            </label>
+          </div>
+          <p class="helper-text">Sélectionnez au moins un thème. En mode Approfondissement, les questions les plus difficiles du niveau choisi sont privilégiées.</p>
+        </section>
+
+        <div *ngIf="availableQuestionCount === 0" class="notice error-notice" role="alert">
+          Aucune question ne correspond à ces critères. Essayez un autre niveau ou un autre thème.
+        </div>
+        <div class="form-actions">
+          <button class="secondary-button" type="button" (click)="backToDashboard()">Annuler</button>
+          <button class="primary-button" type="submit"
+            [disabled]="!configuration.position.trim() || availableQuestionCount === 0">
+            Commencer l’entretien <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <ng-container *ngSwitchCase="'interview'">
+    <section class="interview-page" *ngIf="activeInterview as interview">
+      <header class="room-header">
+        <div>
+          <button class="back-link" type="button" (click)="backToDashboard()">← Tableau de bord</button>
+          <p class="eyebrow">{{ interview.configuration.position }} · {{ modeName(interview.configuration.mode) }}</p>
+        </div>
+        <div class="timer" [class.timer-warning]="interview.secondsRemaining <= 60" aria-live="polite">
+          <span aria-hidden="true">◷</span> {{ remainingTime }}
+        </div>
+      </header>
+
+      <div class="room-progress">
+        <div class="room-progress-label">
+          <span>Question {{ interview.currentIndex + 1 }} sur {{ interview.questions.length }}</span>
+          <span>{{ interviewProgress }} % terminé</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-label="Progression de l’entretien"
+          [attr.aria-valuenow]="interviewProgress" aria-valuemin="0" aria-valuemax="100">
+          <span [style.width.%]="interviewProgress"></span>
+        </div>
+      </div>
+
+      <article class="question-card" *ngIf="activeQuestion as question">
+        <div class="question-meta">
+          <span class="topic-tag">{{ question.technology }}</span>
+          <span class="difficulty-tag">{{ question.difficulty }}</span>
+        </div>
+        <p class="eyebrow">MISE EN SITUATION</p>
+        <p class="question-context">{{ question.context }}</p>
+        <h1>{{ question.question }}</h1>
+
+        <ng-container *ngIf="interview.phase === 'question'; else answerFeedback">
+          <label class="answer-label" for="interview-answer">Votre réponse</label>
+          <textarea id="interview-answer" name="answer" rows="9" maxlength="10000"
+            placeholder="Expliquez votre raisonnement, les compromis et les points de vigilance..."
+            [ngModel]="interview.currentAnswer" (ngModelChange)="saveAnswerDraft($event)"></textarea>
+          <div class="answer-hint">
+            <span>Votre réponse est sauvegardée automatiquement sur cet appareil.</span>
+            <span>{{ interview.currentAnswer.length }} / 10 000</span>
+          </div>
+          <div class="room-actions">
+            <button class="text-button" type="button" (click)="skipQuestion()">Passer cette question</button>
+            <div class="action-group">
+              <button class="secondary-button" type="button" (click)="finishInterview()">Terminer</button>
+              <button class="primary-button" type="button" (click)="submitAnswer()"
+                [disabled]="!interview.currentAnswer.trim()">Soumettre ma réponse</button>
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-template #answerFeedback>
+          <section *ngIf="latestEvaluation as evaluation" class="feedback">
+            <div class="feedback-score">
+              <div><span class="eyebrow">ÉVALUATION HEURISTIQUE LOCALE</span><h2>Votre score : {{ evaluation.score }}/100</h2></div>
+              <span class="heuristic-badge">Non sémantique</span>
+            </div>
+            <p class="heuristic-explanation">Le score repose sur des mots-clés détectés et la longueur de la réponse. Il ne remplace pas une évaluation humaine ou par IA.</p>
+            <div class="concept-columns">
+              <div>
+                <h3>Concepts détectés</h3>
+                <p *ngIf="evaluation.matchedKeywords.length === 0" class="muted">Aucun mot-clé détecté.</p>
+                <div class="keyword-list">
+                  <span class="keyword matched" *ngFor="let keyword of evaluation.matchedKeywords">{{ keyword }}</span>
+                </div>
+              </div>
+              <div>
+                <h3>Points à approfondir</h3>
+                <p *ngIf="evaluation.missingKeywords.length === 0" class="muted">Tous les mots-clés attendus ont été détectés.</p>
+                <div class="keyword-list">
+                  <span class="keyword missing" *ngFor="let keyword of evaluation.missingKeywords">{{ keyword }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="expected-answer">
+              <h3>Éléments de réponse attendus</h3>
+              <p>{{ evaluation.expectedAnswer }}</p>
+            </div>
+            <div class="follow-up"><strong>Question de relance :</strong> {{ evaluation.followUpQuestion }}</div>
+            <div class="room-actions">
+              <span class="muted">Votre réponse a été enregistrée.</span>
+              <button class="primary-button" type="button" (click)="continueInterview()">
+                {{ interview.currentIndex + 1 === interview.questions.length ? 'Voir les résultats' : 'Question suivante' }}
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </section>
+        </ng-template>
+      </article>
+    </section>
+    </ng-container>
+
+    <ng-container *ngSwitchCase="'results'">
+    <section class="results-page" *ngIf="activeInterview as interview">
+      <header class="results-header">
+        <p class="eyebrow">BILAN DE SESSION</p>
+        <h1>Entretien terminé</h1>
+        <p class="subtitle">{{ completionMessage }} · {{ interview.configuration.position }}</p>
+      </header>
+
+      <section class="results-summary">
+        <article class="result-score panel">
+          <span class="eyebrow">SCORE GLOBAL HEURISTIQUE</span>
+          <strong>{{ currentInterviewScore }}<small>/100</small></strong>
+          <span>{{ answeredInCurrentInterview }} réponse(s) évaluée(s) · {{ interview.answers.length }} question(s) traitée(s)</span>
+        </article>
+        <article class="panel result-insight">
+          <h2>Vos points forts</h2>
+          <div class="keyword-list" *ngIf="currentInterviewStrengths.length; else noStrengths">
+            <span class="keyword matched" *ngFor="let strength of currentInterviewStrengths">{{ strength }}</span>
+          </div>
+          <ng-template #noStrengths><p class="muted">Continuez à vous entraîner pour faire ressortir vos points forts.</p></ng-template>
+        </article>
+        <article class="panel result-insight">
+          <h2>À travailler</h2>
+          <div class="keyword-list" *ngIf="currentInterviewWeaknesses.length; else noWeaknesses">
+            <span class="keyword missing" *ngFor="let weakness of currentInterviewWeaknesses">{{ weakness }}</span>
+          </div>
+          <ng-template #noWeaknesses><p class="muted">Aucun point faible détecté sur les thèmes évalués.</p></ng-template>
+        </article>
+      </section>
+      <p class="heuristic-explanation results-disclaimer">Cette évaluation est locale et heuristique : elle compare des mots-clés et la longueur de vos réponses. Elle ne comprend pas réellement leur sens.</p>
+
+      <section class="panel answer-review">
+        <div class="section-heading">
+          <div><p class="eyebrow">DÉTAIL</p><h2>Réponses et recommandations</h2></div>
+        </div>
+        <article class="review-item" *ngFor="let evaluation of interview.answers; let index = index">
+          <div class="review-heading">
+            <div><span class="topic-tag">{{ evaluation.topic }}</span><h3>Question {{ index + 1 }} · {{ evaluation.question }}</h3></div>
+            <span class="score-badge">{{ evaluation.score }}/100</span>
+          </div>
+          <p class="submitted-answer" *ngIf="evaluation.answer; else skippedAnswer">{{ evaluation.answer }}</p>
+          <ng-template #skippedAnswer><p class="muted">Question passée sans réponse.</p></ng-template>
+          <div class="review-expected"><strong>À retenir :</strong> {{ evaluation.expectedAnswer }}</div>
+          <p class="follow-up"><strong>Pour aller plus loin :</strong> {{ evaluation.followUpQuestion }}</p>
+        </article>
+        <p *ngIf="interview.answers.length === 0" class="empty-state">Aucune réponse n’a été soumise pendant cet entretien.</p>
+      </section>
+      <div class="results-actions">
+        <button class="secondary-button" type="button" (click)="backToDashboard()">Tableau de bord</button>
+        <button class="primary-button" type="button" (click)="startAnotherInterview()">Nouvel entretien <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+    </ng-container>
+  </ng-container>
+</div>
